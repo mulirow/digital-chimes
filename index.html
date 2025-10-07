@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <meta name="version" content="1.1.0">
+    <meta name="version" content="1.1.1">
     <title>Pluckable String Instrument</title>
     <style>
         body {
@@ -37,10 +37,25 @@
             border: 1px solid #555;
             padding: 5px;
         }
+
+        #debugInfo {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            font-family: monospace;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            pointer-events: none;
+            visibility: hidden;
+        }
     </style>
 </head>
 
 <body>
+    <div id="debugInfo"></div>
     <div id="controls">
         <label for="timbre">Timbre:</label>
         <select id="timbreSelector">

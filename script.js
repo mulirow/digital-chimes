@@ -5,6 +5,7 @@
     } = Matter;
 
     const infoElement = document.getElementById('info');
+    const debugElement = document.getElementById('debugInfo');
     const timbreSelector = document.getElementById('timbreSelector');
 
     const config = {
@@ -147,6 +148,18 @@
         };
     }
 
+    function updateDebugInfo() {
+        if (!state.isAudioReady) return;
+
+        const debugLines = state.instruments.map((inst, index) => {
+            const vel = inst.measurement.maxVelocity.toFixed(4);
+            const gain = inst.audio.gainNode.gain.value.toFixed(4);
+            return `String ${index + 1}: vel=${vel}, gain=${gain}`;
+        });
+
+        debugElement.innerHTML = debugLines.join('<br>');
+    }
+
     function updateLoop() {
         if (!state.isAudioReady) return;
 
@@ -183,6 +196,8 @@
                 c.render.strokeStyle = newColor;
             });
         });
+
+        updateDebugInfo();
     }
 
     init();
