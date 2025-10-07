@@ -54,7 +54,6 @@
         isAudioReady: false,
         instruments: [],
         reverbNode: null,
-        striker: null,
         topBar: null
     };
 
@@ -174,8 +173,6 @@
             state.instruments.push(createChime(chimeConfig, worldCenterX));
         });
 
-        state.striker = createStriker(worldCenterX);
-
         initCollisionHandler();
         initUI();
         infoElement.style.display = 'none';
@@ -244,20 +241,6 @@
             config: chimeConfig, physics: chimeBody, constraint: constraint, audio: audioComponent,
         };
         return chimeBody.instrument;
-    }
-
-    function createStriker(centerX) {
-        const strikerBody = Bodies.circle(centerX, 450, 25, {
-            restitution: 0.9, friction: 0, density: 1
-        });
-        strikerBody.isStriker = true;
-        const constraint = Constraint.create({
-            bodyB: strikerBody, pointB: { x: 0, y: 0 },
-            bodyA: state.topBar, pointA: { x: 0, y: 0 },
-            stiffness: 0.1, length: 300
-        });
-        Composite.add(state.engine.world, [strikerBody, constraint]);
-        return strikerBody;
     }
 
     function recreateChime(chimeIndex) {
@@ -355,8 +338,7 @@
             const totalWindForce = directionNoise * gustEnvelope * wind.strength;
 
             const bodiesToAffect = [
-                ...state.instruments.map(inst => inst.physics),
-                state.striker
+                ...state.instruments.map(inst => inst.physics)
             ];
 
             bodiesToAffect.forEach(body => {
