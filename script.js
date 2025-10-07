@@ -96,10 +96,53 @@
     }
 
     function initUI() {
-        windToggle.checked = config.wind.enabled;
-        windToggle.addEventListener('change', (event) => {
-            config.wind.enabled = event.target.checked;
+        const panel = document.getElementById('config-panel');
+        panel.innerHTML = '';
+
+        // --- Wind Configuration ---
+        const windSet = document.createElement('fieldset');
+        const windLegend = document.createElement('legend');
+        windLegend.textContent = 'Wind Settings';
+        windSet.appendChild(windLegend);
+
+        const windToggleLabel = document.createElement('label');
+        windToggleLabel.innerHTML = '<span>Enable Wind</span><input type="checkbox">';
+        const windToggleInput = windToggleLabel.querySelector('input');
+        windToggleInput.checked = config.wind.enabled;
+        windToggleInput.addEventListener('change', (e) => config.wind.enabled = e.target.checked);
+        windSet.appendChild(windToggleLabel);
+
+        windSet.appendChild(createSlider('Strength', { min: 0, max: 0.01, step: 0.0001, value: config.wind.strength }, (v) => config.wind.strength = v));
+        windSet.appendChild(createSlider('Gust Scale', { min: 1000, max: 10000, step: 100, value: config.wind.gustScale }, (v) => config.wind.gustScale = v));
+        windSet.appendChild(createSlider('Gust Power', { min: 0.5, max: 5, step: 0.1, value: config.wind.gustPower }, (v) => config.wind.gustPower = v));
+
+        panel.appendChild(windSet);
+
+        // --- Chimes Configuration ---
+        const chimesSet = document.createElement('fieldset');
+        const chimesLegend = document.createElement('legend');
+        chimesLegend.textContent = 'Chime Settings';
+        chimesSet.appendChild(chimesLegend);
+
+        config.chimes.forEach((chime, index) => {
+            const group = document.createElement('div');
+            group.className = 'chime-group';
+            group.style.borderColor = `hsl(${chime.color.h}, ${chime.color.s}%, ${chime.color.l}%)`;
+
+            const updateChime = (prop, value) => {
+                config.chimes[index][prop] = value;
+                recreateChime(index);
+            };
+
+            group.appendChild(createSlider('Length', { min: 100, max: 300, step: 1, value: chime.length }, (v) => updateChime('length', v)));
+            group.appendChild(createSlider('Note (Hz)', { min: 100, max: 800, step: 0.1, value: chime.note }, (v) => updateChime('note', v)));
+            group.appendChild(createSlider('Position', { min: -200, max: 200, step: 1, value: chime.x }, (v) => updateChime('x', v)));
+            group.appendChild(createSlider('Density', { min: 0.1, max: 5, step: 0.1, value: chime.density }, (v) => updateChime('density', v)));
+
+            chimesSet.appendChild(group);
         });
+
+        panel.appendChild(chimesSet);
     }
 
     async function setupReverb(audioContext, url) {
@@ -197,7 +240,7 @@
             }
         };
         chimeBody.instrument = {
-            config: chimeConfig, physics: chimeBody, audio: audioComponent,
+            config: chimeConfig, physics: chimeBody, constraint: constraint, audio: audioComponent,
         };
         return chimeBody.instrument;
     }
@@ -214,6 +257,42 @@
         });
         Composite.add(state.engine.world, [strikerBody, constraint]);
         return strikerBody;
+    }
+
+    function recreateChime(chimeIndex) {
+        const oldInstrument = state.instruments[chimeIndex];
+        if (!oldInstrument) return;
+
+        oldInstrument.audio.oscillators.forEach(osc => osc.stop());
+        oldInstrument.audio.gainNode.disconnect();
+
+        Composite.remove(state.engine.world, [
+            oldInstrument.physics,
+            oldInstrument.constraint
+        ]);
+
+        const worldCenterX = state.render.options.width / 2;
+        const newInstrument = createChime(config.chimes[chimeIndex], worldCenterX);
+
+        state.instruments[chimeIndex] = newInstrument;
+    }
+
+    function createSlider(label, options, callback) {
+        const container = document.createElement('label');
+        const text = document.createElement('span');
+        text.textContent = label;
+        const input = document.createElement('input');
+        input.type = 'range';
+        Object.assign(input, options);
+
+        input.addEventListener('input', (e) => {
+            const value = parseFloat(e.target.value);
+            callback(value);
+        });
+
+        container.appendChild(text);
+        container.appendChild(input);
+        return container;
     }
 
     function initCollisionHandler() {

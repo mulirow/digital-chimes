@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <meta name="version" content="2.3.0">
+    <meta name="version" content="2.4.0">
     <title>Digital Chimes</title>
     <style>
         body {
@@ -49,7 +49,51 @@
             border-radius: 5px;
             font-size: 14px;
             pointer-events: none;
-            visibility: hidden;
+        }
+
+        #config-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            max-height: 90vh;
+            background: rgba(40, 40, 40, 0.9);
+            color: #eee;
+            font-family: sans-serif;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            border: 1px solid #444;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        #config-panel fieldset {
+            border: 1px solid #555;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        #config-panel legend {
+            padding: 0 5px;
+            color: #00bcd4;
+        }
+
+        #config-panel label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        #config-panel input[type="range"] {
+            width: 150px;
+        }
+
+        #config-panel .chime-group {
+            border-left: 3px solid;
+            padding-left: 10px;
+            margin-bottom: 12px;
         }
     </style>
 </head>
@@ -64,6 +108,7 @@
         </label>
     </div>
 
+    <div id="config-panel"></div>
     <style>
         #controls {
             position: absolute;
