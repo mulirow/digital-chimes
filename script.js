@@ -37,7 +37,7 @@
         },
         wind: {
             enabled: true,
-            strength: 0.002,
+            strength: 0.001,
             directionScale: 1000,
             directionOffset: 100,
             gustScale: 5000,
