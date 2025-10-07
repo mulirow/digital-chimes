@@ -114,9 +114,18 @@
         Matter.Body.setStatic(string.bodies[string.bodies.length - 1], true);
 
         // --- Audio Component ---
+        const minStiffness = 0.2;
+        const maxStiffness = 0.8;
+        const minFreq = 110;
+        const maxFreq = 440;
+
+        const stiffnessRatio = (stiffness - minStiffness) / (maxStiffness - minStiffness);
+        const baseFrequency = minFreq + (stiffnessRatio * (maxFreq - minFreq));
+
         const oscillator = state.audioContext.createOscillator();
         oscillator.type = timbreSelector.value;
-        oscillator.frequency.setValueAtTime(220, state.audioContext.currentTime);
+
+        oscillator.frequency.setValueAtTime(baseFrequency, state.audioContext.currentTime);
 
         const gainNode = state.audioContext.createGain();
         gainNode.gain.setValueAtTime(0, state.audioContext.currentTime);
@@ -142,23 +151,6 @@
         if (!state.isAudioReady) return;
 
         state.instruments.forEach(inst => {
-            const { point } = inst.measurement;
-
-            // Frequency Detection
-            const currentY = point.position.y;
-            if (inst.measurement.lastY <= currentY && point.velocity.y > 0) {
-                const currentTime = state.runner.timestamp;
-                if (inst.measurement.lastPeakTime > 0) {
-                    const period = currentTime - inst.measurement.lastPeakTime;
-                    const frequency = 1000 / period;
-                    if (frequency > 50 && frequency < 2000) {
-                        inst.audio.oscillator.frequency.setTargetAtTime(frequency, state.audioContext.currentTime, 0.01);
-                    }
-                }
-                inst.measurement.lastPeakTime = currentTime;
-            }
-            inst.measurement.lastY = currentY;
-
             // Amplitude to Gain Mapping
             let currentMaxVelocity = 0;
             for (let i = 1; i < inst.physics.bodies.length - 1; i++) {
@@ -178,6 +170,7 @@
             const targetGain = Math.min(Math.max(inst.measurement.maxVelocity / config.audio.gainMultiplier, 0), 0.5);
             inst.audio.gainNode.gain.setTargetAtTime(targetGain, state.audioContext.currentTime, 0.02);
 
+            // Visual feedback
             const baseLightness = inst.config.color.l;
             const maxLightness = config.audio.maxLightness;
 
