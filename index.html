@@ -2,7 +2,7 @@
 <html>
 
 <head>
-    <meta name="version" content="2.1.0">
+    <meta name="version" content="2.2.0">
     <title>Digital Chimes</title>
     <style>
         body {
@@ -57,6 +57,25 @@
 <body>
     <div id="debugInfo"></div>
     <div id="info">Click to Start</div>
+    <div id="controls">
+        <label>
+            <input type="checkbox" id="windToggle" checked>
+            Enable Wind
+        </label>
+    </div>
+
+    <style>
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #eee;
+            font-family: sans-serif;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
     <script src="script.js"></script>
 </body>

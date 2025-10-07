@@ -6,6 +6,14 @@
 
     const infoElement = document.getElementById('info');
     const debugElement = document.getElementById('debugInfo');
+    const windToggle = document.getElementById('windToggle');
+
+    const noiseLibrary = {};
+    (function (global) { var module = global.noise = {}, p = [151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148, 247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32, 57, 177, 33, 88, 237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175, 74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83, 111, 229, 122, 60, 211, 133, 230, 220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54, 65, 25, 63, 161, 1, 216, 80, 73, 209, 76, 132, 187, 208, 89, 18, 169, 200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173, 186, 3, 64, 52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212, 207, 206, 59, 227, 47, 16, 58, 17, 182, 189, 28, 42, 223, 183, 170, 213, 119, 248, 152, 2, 44, 154, 163, 70, 221, 153, 101, 155, 167, 43, 172, 9, 129, 22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232, 178, 185, 112, 104, 218, 246, 97, 228, 254, 34, 51, 156, 50, 210, 180, 184, 81, 181, 215, 249, 24, 251, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157, 66, 114, 67, 179, 162, 204, 144, 145, 236, 195, 193, 241, 121, 78, 222, 238, 29, 115, 4, 235, 128, 127, 243, 242, 72, 138, 45, 12, 150, 84, 176, 93]; function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10) } function lerp(t, a, b) { return a + t * (b - a) } function grad(hash, x, y, z) { var h = hash & 15, u = h < 8 ? x : y, v = h < 4 ? y : h == 12 || h == 14 ? x : z; return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v) } module.seed = function (seed) { if (seed > 0 && seed < 1) { seed *= 65536 } seed = Math.floor(seed); if (seed < 256) { seed |= seed << 8 } p = []; for (var i = 0; i < 256; i++) { var v = i & 1 ? p[i - 1] : p[Math.floor(i / 2)]; p.push(v ^ seed) } p = p.concat(p) }; module.simplex2 = function (xin, yin) { var n0, n1, n2, F2 = 0.5 * (Math.sqrt(3) - 1), s = (xin + yin) * F2, i = Math.floor(xin + s), j = Math.floor(yin + s), G2 = (3 - Math.sqrt(3)) / 6, t = (i + j) * G2, X0 = i - t, Y0 = j - t, x0 = xin - X0, y0 = yin - Y0, i1, j1; if (x0 > y0) { i1 = 1; j1 = 0 } else { i1 = 0; j1 = 1 } var x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2, ii = i & 255, jj = j & 255, gi0 = p[ii + p[jj]] % 12, gi1 = p[ii + i1 + p[jj + j1]] % 12, gi2 = p[ii + 1 + p[jj + 1]] % 12, t0 = 0.5 - x0 * x0 - y0 * y0; if (t0 < 0) n0 = 0; else { t0 *= t0; n0 = t0 * t0 * grad(gi0, x0, y0) } var t1 = 0.5 - x1 * x1 - y1 * y1; if (t1 < 0) n1 = 0; else { t1 *= t1; n1 = t1 * t1 * grad(gi1, x1, y1) } var t2 = 0.5 - x2 * x2 - y2 * y2; if (t2 < 0) n2 = 0; else { t2 *= t2; n2 = t2 * t2 * grad(gi2, x2, y2) } return 70 * (n0 + n1 + n2) }; module.simplex3 = function (xin, yin, zin) { var n0, n1, n2, n3, F3 = 1 / 3, s = (xin + yin + zin) * F3, i = Math.floor(xin + s), j = Math.floor(yin + s), k = Math.floor(zin + s), G3 = 1 / 6, t = (i + j + k) * G3, X0 = i - t, Y0 = j - t, Z0 = k - t, x0 = xin - X0, y0 = yin - Y0, z0 = zin - Z0, i1, j1, k1, i2, j2, k2; if (x0 >= y0) { if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0 } else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1 } else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1 } } else { if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1 } else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1 } else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0 } } var x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3, x2 = x0 - i2 + 2 * G3, y2 = y0 - j2 + 2 * G3, z2 = z0 - k2 + 2 * G3, x3 = x0 - 1 + 3 * G3, y3 = y0 - 1 + 3 * G3, z3 = z0 - 1 + 3 * G3, ii = i & 255, jj = j & 255, kk = k & 255, gi0 = p[ii + p[jj + p[kk]]] % 12, gi1 = p[ii + i1 + p[jj + j1 + p[kk + k1]]] % 12, gi2 = p[ii + i2 + p[jj + j2 + p[kk + k2]]] % 12, gi3 = p[ii + 1 + p[jj + 1 + p[kk + 1]]] % 12, t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0; if (t0 < 0) n0 = 0; else { t0 *= t0; n0 = t0 * t0 * grad(gi0, x0, y0, z0) } var t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1; if (t1 < 0) n1 = 0; else { t1 *= t1; n1 = t1 * t1 * grad(gi1, x1, y1, z1) } var t2 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2; if (t2 < 0) n2 = 0; else { t2 *= t2; n2 = t2 * t2 * grad(gi2, x2, y2, z2) } var t3 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3; if (t3 < 0) n3 = 0; else { t3 *= t3; n3 = t3 * t3 * grad(gi3, x3, y3, z3) } return 32 * (n0 + n1 + n2 + n3) }; module.perlin2 = function (x, y) { var X = Math.floor(x) & 255, Y = Math.floor(y) & 255; x -= Math.floor(x); y -= Math.floor(y); var fx = fade(x), fy = fade(y), A = p[X] + Y, B = p[X + 1] + Y; return lerp(fy, lerp(fx, grad(p[A], x, y), grad(p[B], x - 1, y)), lerp(fx, grad(p[A + 1], x, y - 1), grad(p[B + 1], x - 1, y - 1))) }; module.perlin3 = function (x, y, z) { var X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255; x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z); var fx = fade(x), fy = fade(y), fz = fade(z), A = p[X] + Y, B = p[X + 1] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, BA = p[B] + Z, BB = p[B + 1] + Z; return lerp(fz, lerp(fy, lerp(fx, grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z)), lerp(fx, grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z))), lerp(fy, lerp(fx, grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1)), lerp(fx, grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1)))) }; module.noise = module.simplex3 })(noiseLibrary);
+
+    const perlin = noiseLibrary.noise;
+    perlin.seed(Math.random());
+
 
     const config = {
         chimes: [
@@ -26,6 +34,15 @@
             maxGain: 0.3,
             maxEffectiveVelocity: 40,
             volumeCurvePower: 0.7
+        },
+        wind: {
+            enabled: true,
+            strength: 0.002,
+            directionScale: 1000,
+            directionOffset: 100,
+            gustScale: 5000,
+            gustOffset: 500,
+            gustPower: 2
         }
     };
 
@@ -78,6 +95,13 @@
         Events.on(state.engine, 'beforeUpdate', updateLoop);
     }
 
+    function initUI() {
+        windToggle.checked = config.wind.enabled;
+        windToggle.addEventListener('change', (event) => {
+            config.wind.enabled = event.target.checked;
+        });
+    }
+
     async function setupReverb(audioContext, url) {
         try {
             const response = await fetch(url);
@@ -110,7 +134,7 @@
         state.striker = createStriker(worldCenterX);
 
         initCollisionHandler();
-
+        initUI();
         infoElement.style.display = 'none';
         state.isAudioReady = true;
         console.log('Audio engine and chimes are ready.');
@@ -223,6 +247,42 @@
 
     function updateLoop() {
         if (!state.isAudioReady) return;
+
+        if (config.wind.enabled) {
+            const time = state.engine.timing.timestamp;
+            const wind = config.wind;
+
+            const directionNoise = perlin.noise(
+                time / wind.directionScale,
+                wind.directionOffset,
+                0
+            );
+
+            const gustNoise = perlin.noise(
+                time / wind.gustScale,
+                wind.gustOffset,
+                0
+            );
+
+            let gustEnvelope = (gustNoise + 1) / 2;
+
+            gustEnvelope = Math.pow(gustEnvelope, wind.gustPower);
+
+            const totalWindForce = directionNoise * gustEnvelope * wind.strength;
+
+            const bodiesToAffect = [
+                ...state.instruments.map(inst => inst.physics),
+                state.striker
+            ];
+
+            bodiesToAffect.forEach(body => {
+                Body.applyForce(body, body.position, {
+                    x: totalWindForce * body.mass,
+                    y: 0
+                });
+            });
+        }
+
         state.instruments.forEach(inst => {
             const gainValue = inst.audio.gainNode.gain.value;
             const gainAsPercent = Math.min(gainValue / config.audio.maxGain, 1.0);
@@ -230,6 +290,7 @@
             const newLightness = baseLightness + (config.audio.maxLightness - baseLightness) * gainAsPercent;
             inst.physics.render.fillStyle = `hsl(${inst.config.color.h}, ${inst.config.color.s}%, ${newLightness}%)`;
         });
+
         updateDebugInfo();
     }
 
