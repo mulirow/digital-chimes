@@ -44,6 +44,9 @@
 
     function initPhysics() {
         state.engine = Engine.create();
+
+        state.engine.world.gravity.y = 0;
+
         state.render = Render.create({
             element: document.body,
             engine: state.engine,
@@ -180,7 +183,14 @@
                 inst.measurement.maxVelocity = 0;
             }
 
-            const targetGain = Math.min(Math.max(inst.measurement.maxVelocity / config.audio.gainMultiplier, 0), 0.5);
+            let targetGain;
+            if (inst.measurement.maxVelocity < config.audio.silenceThreshold) {
+                inst.measurement.maxVelocity = 0;
+                targetGain = 0;
+            } else {
+                targetGain = Math.min(Math.max(inst.measurement.maxVelocity / config.audio.gainMultiplier, 0), 0.5);
+            }
+
             inst.audio.gainNode.gain.setTargetAtTime(targetGain, state.audioContext.currentTime, 0.02);
 
             // Visual feedback
