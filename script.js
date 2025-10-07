@@ -230,6 +230,7 @@
         overtone2.start();
 
         const audioComponent = {
+            oscillators: [fundamental, overtone1, overtone2],
             gainNode,
             trigger(intensity) {
                 const now = state.audioContext.currentTime;
