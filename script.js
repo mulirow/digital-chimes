@@ -9,12 +9,12 @@
 
     const config = {
         chimes: [
-            { x: -250, length: 250, note: 261.63, color: { h: 50, s: 93, l: 65 } }, // C4
-            { x: -170, length: 220, note: 293.66, color: { h: 36, s: 90, l: 52 } }, // D4
-            { x: -90, length: 200, note: 329.63, color: { h: 22, s: 90, l: 51 } }, // E4
-            { x: 90, length: 180, note: 392.00, color: { h: 10, s: 90, l: 50 } }, // G4
-            { x: 170, length: 160, note: 440.00, color: { h: 350, s: 90, l: 55 } },// A4
-            { x: 250, length: 140, note: 493.88, color: { h: 320, s: 90, l: 60 } },// B4
+            { x: -125, length: 140, note: 493.88, color: { h: 320, s: 90, l: 60 } }, // B4
+            { x: -75, length: 250, note: 261.63, color: { h: 50, s: 93, l: 65 } }, // C4
+            { x: -25, length: 180, note: 392.00, color: { h: 10, s: 90, l: 50 } },   // G4
+            { x: 25, length: 200, note: 329.63, color: { h: 22, s: 90, l: 51 } },  // E4
+            { x: 75, length: 160, note: 440.00, color: { h: 350, s: 90, l: 55 } }, // A4
+            { x: 125, length: 220, note: 293.66, color: { h: 36, s: 90, l: 52 } },  // D4
         ],
         physics: {
             chimeWidth: 20, gravity: 0.6, damping: 0.05, restitution: 0.8
