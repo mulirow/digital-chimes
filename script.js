@@ -1,7 +1,7 @@
 (function () {
     const {
         Engine, Render, Runner, Composite, Composites,
-        Constraint, MouseConstraint, Mouse, Bodies, Events
+        MouseConstraint, Mouse, Bodies, Events, Body
     } = Matter;
 
     const infoElement = document.getElementById('info');
@@ -21,7 +21,7 @@
         audio: {
             smoothingFactor: 0.98,
             gainMultiplier: 50,
-            silenceThreshold: 0.01,
+            silenceThreshold: 0.02,
             maxLightness: 95
         }
     };
@@ -30,22 +30,22 @@
         engine: null,
         runner: null,
         render: null,
-        mouseConstraint: null,
         audioContext: null,
         isAudioReady: false,
         instruments: [],
-        reverbNode: null
+        reverbNode: null,
+        allStringBodies: []
     };
 
     function init() {
         initPhysics();
-        window.addEventListener('mousedown', initAudio, { once: true });
-        window.addEventListener('touchstart', initAudio, { once: true });
+        const startInteraction = () => initAudio().catch(console.error);
+        window.addEventListener('mousedown', startInteraction, { once: true });
+        window.addEventListener('touchstart', startInteraction, { once: true });
     }
 
     function initPhysics() {
         state.engine = Engine.create();
-
         state.engine.world.gravity.y = 0;
 
         state.render = Render.create({
@@ -56,12 +56,13 @@
         state.runner = Runner.create();
 
         const mouse = Mouse.create(state.render.canvas);
-        state.mouseConstraint = MouseConstraint.create(state.engine, {
+        const mouseConstraint = MouseConstraint.create(state.engine, {
             mouse: mouse,
             constraint: { stiffness: 0.2, render: { visible: false } }
         });
 
-        Composite.add(state.engine.world, state.mouseConstraint);
+        state.mouseConstraint = mouseConstraint;
+        Composite.add(state.engine.world, mouseConstraint);
         state.render.mouse = mouse;
 
         Render.run(state.render);
@@ -99,7 +100,10 @@
             state.instruments.push(newInstrument);
         });
 
+        state.allStringBodies = state.instruments.flatMap(inst => inst.physics.bodies);
+
         initUI();
+        initStrumming();
 
         infoElement.style.display = 'none';
         state.isAudioReady = true;
@@ -114,6 +118,23 @@
                     osc.type = newType;
                 });
             });
+        });
+    }
+
+    function initStrumming() {
+        Events.on(state.mouseConstraint, 'startdrag', (event) => {
+            const body = event.body;
+            const instrument = state.instruments.find(inst => inst.physics.bodies.includes(body));
+
+            if (instrument) {
+                console.log(`%cSTART DRAG on String Body`, 'color: #03A9F4; font-weight: bold;', body.id);
+
+                Body.applyForce(body, body.position, { x: 0, y: -0.2 * body.mass });
+
+                state.mouseConstraint.body = null;
+                state.mouseConstraint.constraint.bodyB = null;
+                console.log(`%cRELEASED Body Immediately`, 'color: #FFC107;');
+            }
         });
     }
 
@@ -175,9 +196,6 @@
             physics: string,
             audio: { oscillators: [fundamental, overtone], gainNode },
             measurement: {
-                point: string.bodies[Math.floor(sections / 2)],
-                lastPeakTime: 0,
-                lastY: y,
                 maxVelocity: 0
             }
         };
@@ -211,9 +229,6 @@
             } else {
                 inst.measurement.maxVelocity *= config.audio.smoothingFactor;
             }
-            if (inst.measurement.maxVelocity < config.audio.silenceThreshold) {
-                inst.measurement.maxVelocity = 0;
-            }
 
             let targetGain;
             if (inst.measurement.maxVelocity < config.audio.silenceThreshold) {
@@ -223,6 +238,7 @@
                 targetGain = Math.min(Math.max(inst.measurement.maxVelocity / config.audio.gainMultiplier, 0), 0.5);
             }
 
+            inst.audio.gainNode.gain.cancelScheduledValues(state.audioContext.currentTime);
             inst.audio.gainNode.gain.setTargetAtTime(targetGain, state.audioContext.currentTime, 0.02);
 
             // Visual feedback
