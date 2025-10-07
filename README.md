@@ -1,4 +1,4 @@
-A creative coding project that simulates pluckable strings using the Matter.js physics engine and generates sound in real-time with the Web Audio API. Interact with the strings by strumming them with your mouse.
+A creative coding project that simulates wind chimes using the Matter.js physics engine and generates sound in real-time with the Web Audio API. Either interact with the chimes by dragging them around or enable the wind, set it up to your preference and let them do their thing.
 
 ## Local Setup
 
