@@ -33,7 +33,8 @@
         mouseConstraint: null,
         audioContext: null,
         isAudioReady: false,
-        instruments: []
+        instruments: [],
+        reverbNode: null
     };
 
     function init() {
@@ -69,10 +70,29 @@
         Events.on(state.engine, 'afterUpdate', updateLoop);
     }
 
-    function initAudio() {
+    async function setupReverb(audioContext, url) {
+        try {
+            const response = await fetch(url);
+            const arrayBuffer = await response.arrayBuffer();
+            const decodedAudio = await audioContext.decodeAudioData(arrayBuffer);
+
+            const convolver = audioContext.createConvolver();
+            convolver.buffer = decodedAudio;
+            convolver.connect(audioContext.destination);
+            console.log('Reverb ready.');
+            return convolver;
+        } catch (e) {
+            console.error('Failed to load reverb impulse response:', e);
+            return audioContext.destination;
+        }
+    }
+
+    async function initAudio() {
         if (state.isAudioReady) return;
 
         state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        state.reverbNode = await setupReverb(state.audioContext, 'S1R1_M30.wav');
 
         config.strings.forEach(stringConfig => {
             const newInstrument = createPluckableString(stringConfig);
@@ -134,7 +154,8 @@
         const gainNode = state.audioContext.createGain();
         gainNode.gain.setValueAtTime(0, state.audioContext.currentTime);
 
-        oscillator.connect(gainNode).connect(state.audioContext.destination);
+        oscillator.connect(gainNode);
+        gainNode.connect(state.reverbNode);
         oscillator.start();
 
         // --- Instrument Object ---
