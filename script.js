@@ -110,7 +110,9 @@
         timbreSelector.addEventListener('change', (event) => {
             const newType = event.target.value;
             state.instruments.forEach(inst => {
-                inst.audio.oscillator.type = newType;
+                inst.audio.oscillators.forEach(osc => {
+                    osc.type = newType;
+                });
             });
         });
     }
@@ -146,23 +148,32 @@
         const stiffnessRatio = (stiffness - minStiffness) / (maxStiffness - minStiffness);
         const baseFrequency = minFreq + (stiffnessRatio * (maxFreq - minFreq));
 
-        const oscillator = state.audioContext.createOscillator();
-        oscillator.type = timbreSelector.value;
+        const fundamental = state.audioContext.createOscillator();
+        fundamental.type = timbreSelector.value;
+        fundamental.frequency.setValueAtTime(baseFrequency, state.audioContext.currentTime);
 
-        oscillator.frequency.setValueAtTime(baseFrequency, state.audioContext.currentTime);
+        const overtone = state.audioContext.createOscillator();
+        overtone.type = timbreSelector.value;
+        overtone.frequency.setValueAtTime(baseFrequency * 2, state.audioContext.currentTime);
+
+        const overtoneGain = state.audioContext.createGain();
+        overtoneGain.gain.setValueAtTime(0.5, state.audioContext.currentTime);
 
         const gainNode = state.audioContext.createGain();
         gainNode.gain.setValueAtTime(0, state.audioContext.currentTime);
 
-        oscillator.connect(gainNode);
+        fundamental.connect(gainNode);
+        overtone.connect(overtoneGain).connect(gainNode);
         gainNode.connect(state.reverbNode);
-        oscillator.start();
+
+        fundamental.start();
+        overtone.start();
 
         // --- Instrument Object ---
         return {
             config: stringConfig,
             physics: string,
-            audio: { oscillator, gainNode },
+            audio: { oscillators: [fundamental, overtone], gainNode },
             measurement: {
                 point: string.bodies[Math.floor(sections / 2)],
                 lastPeakTime: 0,
